@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: (LGPL-2.1 OR BSD-2-Clause)
 /* Copyright (C) 2026 Rong Tao. All rights reserved. */
 #pragma once
-#include <curses.h>
-#include <ncurses.h>
-#include <ncursesw/panel.h>
+#include "compat.h"
 
 enum color_enum {
 	C_GREEN,
@@ -28,4 +26,4 @@ int get_nr_data_colors(void);
 int data_color_print_names(FILE *fp);
 enum color_enum data_color_name2num(const char *name);
 bool data_color_hasname(const char *name);
-enum color_enum nextdata_color(enum color_enum c);
+enum color_enum next_data_color(enum color_enum c);

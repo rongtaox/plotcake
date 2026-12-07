@@ -4,6 +4,7 @@
 #include <malloc.h>
 #include <string.h>
 #include "config.h"
+#include "compat.h"
 #include "plot.h"
 #include "line.h"
 #include "unicode.h"
@@ -484,7 +485,9 @@ static const struct draw_operations empty_draw_ops = {
 };
 
 // clang-format off
+DRAW_DOT_TMPL_UNICODE(white-heart, white_heart, U2661_A, U2661_AW);
 DRAW_DOT_TMPL_UNICODE(heart, heart, U2665_A, U2665_AW);
+DRAW_DOT_TMPL_UNICODE(heavy-heart, heavy_heart, U2764_A, U2764_AW);
 DRAW_DOT_TMPL_UNICODE(star, star, U2605_A, U2605_AW);
 DRAW_DOT_TMPL_UNICODE(small-square, small_square, U25A0_A, U25A0_AW);
 DRAW_DOT_TMPL_UNICODE(white-small-square, white_small_square, U25AB_A,
@@ -496,6 +499,21 @@ DRAW_DOT_TMPL_UNICODE(white-triangle, white_triangle, U25B3_A, U25B3_AW);
 DRAW_DOT_TMPL_UNICODE(small-triangle, small_triangle, U25B4_A, U25B4_AW);
 DRAW_DOT_TMPL_UNICODE(white-small-triangle, white_small_triangle, U25B5_A,
 		      U25B5_AW);
+DRAW_DOT_TMPL_UNICODE(circle, circle, U25CF_A, U25CF_AW);
+DRAW_DOT_TMPL_UNICODE(white-circle, white_circle, U25CB_A, U25CB_AW);
+DRAW_DOT_TMPL_UNICODE(concentric-circles, concentric_circles, U25CE_A,
+		      U25CE_AW);
+DRAW_DOT_TMPL_UNICODE(dotted-circle, dotted_circle, U25CC_A, U25CC_AW);
+DRAW_DOT_TMPL_UNICODE(large-circle, large_circle, U25EF_A, U25EF_AW);
+DRAW_DOT_TMPL_UNICODE(diamond, diamond, U25C6_A, U25C6_AW);
+DRAW_DOT_TMPL_UNICODE(white-diamond, white_diamond, U25C7_A, U25C7_AW);
+DRAW_DOT_TMPL_UNICODE(white-diamond-containing-small-diamond,
+		      white_diamond_containing_small_diamond, U25C8_A,
+		      U25C8_AW);
+DRAW_DOT_TMPL_UNICODE(fisheye, fisheye, U25C9_A, U25C9_AW);
+DRAW_DOT_TMPL_UNICODE(lozenge, lozenge, U25CA_A, U25CA_AW);
+DRAW_DOT_TMPL_UNICODE(diamond-minus-white-x, diamond_minus_white_x, U2756_A,
+		      U2756_AW);
 // clang-format on
 
 static const struct draw_operations *draw_ops[DRAW_OPS_MAX] = {
@@ -506,6 +524,8 @@ static const struct draw_operations *draw_ops[DRAW_OPS_MAX] = {
 	[DRAW_OPS_UNICODE_THIN_LINE_DASHED] = &unicode_line_dashed_draw_ops,
 	[DRAW_OPS_UNICODE_AREA_CHART] = &unicode_area_chart_ops,
 	[DRAW_OPS_UNICODE_HEART_DOT] = &unicode_heart_dot_draw_ops,
+	[DRAW_OPS_UNICODE_WHITE_HEART_DOT] = &unicode_white_heart_dot_draw_ops,
+	[DRAW_OPS_UNICODE_HEAVY_HEART_DOT] = &unicode_heavy_heart_dot_draw_ops,
 	[DRAW_OPS_UNICODE_STAR_DOT] = &unicode_star_dot_draw_ops,
 	[DRAW_OPS_UNICODE_SMALL_SQUARE_DOT] =
 		&unicode_small_square_dot_draw_ops,
@@ -521,6 +541,24 @@ static const struct draw_operations *draw_ops[DRAW_OPS_MAX] = {
 		&unicode_small_triangle_dot_draw_ops,
 	[DRAW_OPS_UNICODE_WHITE_SMALL_TRANGLE_DOT] =
 		&unicode_white_small_triangle_dot_draw_ops,
+	[DRAW_OPS_UNICODE_CIRCLR_DOT] = &unicode_circle_dot_draw_ops,
+	[DRAW_OPS_UNICODE_WHITE_CIRCLR_DOT] =
+		&unicode_white_circle_dot_draw_ops,
+	[DRAW_OPS_UNICODE_CONCENTRIC_CIRCLES_DOT] =
+		&unicode_concentric_circles_dot_draw_ops,
+	[DRAW_OPS_UNICODE_DOTTED_CIRCLR_DOT] =
+		&unicode_dotted_circle_dot_draw_ops,
+	[DRAW_OPS_UNICODE_LARGE_CIRCLR_DOT] =
+		&unicode_large_circle_dot_draw_ops,
+	[DRAW_OPS_UNICODE_DIAMOND_DOT] = &unicode_diamond_dot_draw_ops,
+	[DRAW_OPS_UNICODE_WHITE_DIAMOND_DOT] =
+		&unicode_white_diamond_dot_draw_ops,
+	[DRAW_OPS_UNICODE_WHITE_DIAMOND_CONTAINING_SMALL_DIAMOND_DOT] =
+		&unicode_white_diamond_containing_small_diamond_dot_draw_ops,
+	[DRAW_OPS_UNICODE_FISHEYE_DOT] = &unicode_fisheye_dot_draw_ops,
+	[DRAW_OPS_UNICODE_LOZENGE_DOT] = &unicode_lozenge_dot_draw_ops,
+	[DRAW_OPS_UNICODE_DIAMOND_MINUS_WHITE_X_DOT] =
+		&unicode_diamond_minus_white_x_dot_draw_ops,
 
 	[DRAW_OPS_UTF8_LINE] = &utf8_line_draw_ops,
 	[DRAW_OPS_UTF8_DOT] = &utf8_dot_draw_ops,
@@ -593,7 +631,7 @@ int get_nr_draw_ops(void)
 
 enum draw_ops_type_enum dequeue_draw_ops(void)
 {
-	if (nr_draws <= 0 || idx_draw >= nr_draws)
+	if (nr_draws <= 0 || idx_draw >= nr_draws - 1)
 		return DRAW_OPS_DEFAULT;
 	return draws[++idx_draw];
 }

@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: (LGPL-2.1 OR BSD-2-Clause)
 /* Copyright (C) 2026 Rong Tao. All rights reserved. */
+#include <assert.h>
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
 #include <malloc.h>
 #include "config.h"
 #include "color.h"
+#include "log.h"
 
 static chtype colors[C_MAX] = { 0 };
 
@@ -46,6 +48,10 @@ void init_flavor(bool transparent_bg)
 
 chtype getflavor(enum color_enum color)
 {
+	if (color >= C_MAX || color < C_GREEN) {
+		pc_error("getflavor() got invalid color %d.\n", color);
+		assert(0);
+	}
 	return colors[color];
 }
 
@@ -71,7 +77,7 @@ int get_nr_data_colors(void)
  */
 enum color_enum dequeue_data_color(void)
 {
-	if (nr_data_colors <= 0 || idx_data_colors >= nr_data_colors)
+	if (nr_data_colors <= 0 || idx_data_colors >= nr_data_colors - 1)
 		return C_UNKNOWN;
 	return data_colors[++idx_data_colors];
 }
@@ -81,7 +87,7 @@ void reset_data_color_queue(void)
 	idx_data_colors = -1;
 }
 
-enum color_enum nextdata_color(enum color_enum c)
+enum color_enum next_data_color(enum color_enum c)
 {
 	enum color_enum color = dequeue_data_color();
 	if (color != C_UNKNOWN)
